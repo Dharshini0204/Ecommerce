@@ -19,7 +19,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 
 // MongoDB connection
-mongoose.connect(process.env.MONGODB_URI)
+mongoose.connect("mongodb+srv://dummy:Dharshi0204@cluster0.xxjidgp.mongodb.net/?appName=Cluster0")
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.log(err));
 
