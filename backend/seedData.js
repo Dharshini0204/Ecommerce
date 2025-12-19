@@ -1,0 +1,686 @@
+const mongoose = require('mongoose');
+const Product = require('./models/Product');
+require('dotenv').config();
+
+const sampleProducts = [
+  // Fashion
+  {
+    name: "Men's Cotton T-Shirt",
+    description: "Comfortable cotton t-shirt perfect for casual wear",
+    price: 1599,
+    originalPrice: 2499,
+    category: "Fashion",
+    subcategory: "Men's Clothing",
+    brand: "StyleCo",
+    images: ["https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"],
+    sizes: ["S", "M", "L", "XL"],
+    colors: ["Black", "White", "Navy", "Gray"],
+    stock: 100,
+    rating: 4.5,
+    numReviews: 25
+  },
+  {
+    name: "Women's Summer Dress",
+    description: "Elegant summer dress for special occasions",
+    price: 3999,
+    originalPrice: 6599,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "FashionHub",
+    images: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"],
+    sizes: ["XS", "S", "M", "L"],
+    colors: ["Red", "Blue", "Black"],
+    stock: 50,
+    rating: 4.7,
+    numReviews: 18
+  },
+  {
+    name: "Men's Denim Jeans",
+    description: "Classic fit denim jeans with premium quality",
+    price: 2999,
+    originalPrice: 4999,
+    category: "Fashion",
+    subcategory: "Men's Clothing",
+    brand: "DenimCo",
+    images: ["https://images.unsplash.com/photo-1542272604-787c3835535d?w=500"],
+    sizes: ["30", "32", "34", "36", "38"],
+    colors: ["Blue", "Black", "Gray"],
+    stock: 80,
+    rating: 4.4,
+    numReviews: 35
+  },
+  {
+    name: "Women's Casual Sneakers",
+    description: "Comfortable sneakers for everyday wear",
+    price: 4499,
+    originalPrice: 7499,
+    category: "Fashion",
+    subcategory: "Footwear",
+    brand: "ComfortWalk",
+    images: ["https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500"],
+    sizes: ["6", "7", "8", "9", "10"],
+    colors: ["White", "Black", "Pink"],
+    stock: 60,
+    rating: 4.6,
+    numReviews: 42
+  },
+  {
+    name: "Men's Formal Shirt",
+    description: "Premium cotton formal shirt for office wear",
+    price: 2199,
+    originalPrice: 3499,
+    category: "Fashion",
+    subcategory: "Men's Clothing",
+    brand: "FormalWear",
+    images: ["https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500"],
+    sizes: ["S", "M", "L", "XL"],
+    colors: ["White", "Blue", "Light Blue"],
+    stock: 75,
+    rating: 4.3,
+    numReviews: 28
+  },
+  {
+    name: "Women's Handbag",
+    description: "Stylish leather handbag for daily use",
+    price: 3599,
+    originalPrice: 5999,
+    category: "Fashion",
+    subcategory: "Accessories",
+    brand: "LuxeBags",
+    images: ["https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500"],
+    colors: ["Black", "Brown", "Tan"],
+    stock: 40,
+    rating: 4.5,
+    numReviews: 33
+  },
+  {
+    name: "Women's High-Waisted Jeans",
+    description: "Trendy high-waisted skinny jeans with stretch fabric",
+    price: 2399,
+    originalPrice: 3999,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "DenimStyle",
+    images: ["https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500"],
+    sizes: ["26", "28", "30", "32", "34"],
+    colors: ["Dark Blue", "Light Blue", "Black"],
+    stock: 85,
+    rating: 4.6,
+    numReviews: 47
+  },
+  {
+    name: "Women's Crop Top",
+    description: "Stylish cotton crop top perfect for casual outings",
+    price: 1199,
+    originalPrice: 1899,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "TrendyWear",
+    images: ["https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=500"],
+    sizes: ["XS", "S", "M", "L"],
+    colors: ["White", "Black", "Pink", "Yellow"],
+    stock: 120,
+    rating: 4.4,
+    numReviews: 38
+  },
+  {
+    name: "Women's Boyfriend Jeans",
+    description: "Relaxed fit boyfriend jeans with distressed details",
+    price: 2699,
+    originalPrice: 4499,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "CasualDenim",
+    images: ["https://images.unsplash.com/photo-1582418702059-97ebafb35d09?w=500"],
+    sizes: ["26", "28", "30", "32"],
+    colors: ["Light Blue", "Medium Blue"],
+    stock: 65,
+    rating: 4.5,
+    numReviews: 29
+  },
+  {
+    name: "Women's Blouse",
+    description: "Elegant chiffon blouse for office and formal occasions",
+    price: 1699,
+    originalPrice: 2799,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "ElegantWear",
+    images: ["https://images.unsplash.com/photo-1564257577-0a3c8c4b7a8e?w=500"],
+    sizes: ["XS", "S", "M", "L", "XL"],
+    colors: ["White", "Navy", "Burgundy", "Black"],
+    stock: 90,
+    rating: 4.7,
+    numReviews: 52
+  },
+  {
+    name: "Women's Tank Top",
+    description: "Comfortable cotton tank top for summer wear",
+    price: 799,
+    originalPrice: 1299,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "SummerStyle",
+    images: ["https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=500"],
+    sizes: ["XS", "S", "M", "L"],
+    colors: ["White", "Black", "Gray", "Pink", "Blue"],
+    stock: 150,
+    rating: 4.3,
+    numReviews: 41
+  },
+  {
+    name: "Women's Wide-Leg Jeans",
+    description: "Trendy wide-leg jeans with high-rise waist",
+    price: 2599,
+    originalPrice: 4299,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "ModernDenim",
+    images: ["https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=500"],
+    sizes: ["26", "28", "30", "32", "34"],
+    colors: ["Dark Blue", "Black"],
+    stock: 70,
+    rating: 4.6,
+    numReviews: 33
+  },
+  {
+    name: "Women's V-Neck Top",
+    description: "Soft jersey v-neck top with relaxed fit",
+    price: 1399,
+    originalPrice: 2199,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "ComfortWear",
+    images: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500"],
+    sizes: ["XS", "S", "M", "L", "XL"],
+    colors: ["White", "Black", "Navy", "Maroon"],
+    stock: 100,
+    rating: 4.5,
+    numReviews: 45
+  },
+  {
+    name: "Women's Denim Jacket",
+    description: "Classic denim jacket perfect for layering",
+    price: 2299,
+    originalPrice: 3799,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "DenimClassic",
+    images: ["https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=500"],
+    sizes: ["XS", "S", "M", "L"],
+    colors: ["Light Blue", "Dark Blue"],
+    stock: 55,
+    rating: 4.7,
+    numReviews: 36
+  },
+  {
+    name: "Women's Striped Top",
+    description: "Casual striped long-sleeve top for everyday wear",
+    price: 1499,
+    originalPrice: 2499,
+    category: "Fashion",
+    subcategory: "Women's Clothing",
+    brand: "CasualChic",
+    images: ["https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=500"],
+    sizes: ["XS", "S", "M", "L"],
+    colors: ["Black & White", "Navy & White", "Red & White"],
+    stock: 80,
+    rating: 4.4,
+    numReviews: 28
+  },
+  
+  // Electronics
+  {
+    name: "Wireless Bluetooth Headphones",
+    description: "High-quality wireless headphones with noise cancellation",
+    price: 9999,
+    originalPrice: 16599,
+    category: "Electronics",
+    subcategory: "Audio",
+    brand: "TechSound",
+    images: ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"],
+    colors: ["Black", "White"],
+    stock: 75,
+    rating: 4.8,
+    numReviews: 42,
+    specifications: {
+      "Battery Life": "30 hours",
+      "Connectivity": "Bluetooth 5.0",
+      "Weight": "250g"
+    }
+  },
+  {
+    name: "Smartphone 128GB",
+    description: "Latest smartphone with advanced camera and long battery life",
+    price: 34999,
+    originalPrice: 58299,
+    category: "Electronics",
+    subcategory: "Mobile Phones",
+    brand: "TechMobile",
+    images: ["https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500"],
+    colors: ["Black", "Silver", "Blue"],
+    stock: 30,
+    rating: 4.6,
+    numReviews: 67,
+    specifications: {
+      "Storage": "128GB",
+      "RAM": "8GB",
+      "Camera": "48MP",
+      "Battery": "4000mAh"
+    }
+  },
+  {
+    name: "Laptop 15.6 inch",
+    description: "High-performance laptop for work and gaming",
+    price: 44999,
+    originalPrice: 74999,
+    category: "Electronics",
+    subcategory: "Computers",
+    brand: "TechBook",
+    images: ["https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500"],
+    colors: ["Silver", "Black"],
+    stock: 25,
+    rating: 4.7,
+    numReviews: 89,
+    specifications: {
+      "Processor": "Intel i7",
+      "RAM": "16GB",
+      "Storage": "512GB SSD",
+      "Display": "15.6 inch Full HD"
+    }
+  },
+  {
+    name: "Smart Watch",
+    description: "Fitness tracker with heart rate monitor and GPS",
+    price: 12499,
+    originalPrice: 20799,
+    category: "Electronics",
+    subcategory: "Wearables",
+    brand: "FitTech",
+    images: ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"],
+    colors: ["Black", "Silver", "Rose Gold"],
+    stock: 45,
+    rating: 4.5,
+    numReviews: 156
+  },
+  {
+    name: "Wireless Mouse",
+    description: "Ergonomic wireless mouse with long battery life",
+    price: 1499,
+    originalPrice: 2499,
+    category: "Electronics",
+    subcategory: "Accessories",
+    brand: "TechGear",
+    images: ["https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500"],
+    colors: ["Black", "White"],
+    stock: 100,
+    rating: 4.4,
+    numReviews: 78
+  },
+  {
+    name: "Bluetooth Speaker",
+    description: "Portable Bluetooth speaker with rich bass",
+    price: 5399,
+    originalPrice: 8999,
+    category: "Electronics",
+    subcategory: "Audio",
+    brand: "SoundWave",
+    images: ["https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=500"],
+    colors: ["Black", "Blue", "Red"],
+    stock: 60,
+    rating: 4.6,
+    numReviews: 92
+  },
+  
+  // Beauty
+  {
+    name: "Moisturizing Face Cream",
+    description: "Hydrating face cream for all skin types",
+    price: 1799,
+    originalPrice: 2899,
+    category: "Beauty",
+    subcategory: "Skincare",
+    brand: "GlowSkin",
+    images: ["https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500"],
+    stock: 80,
+    rating: 4.4,
+    numReviews: 31
+  },
+  {
+    name: "Lipstick Set",
+    description: "Set of 6 long-lasting lipsticks in various shades",
+    price: 2499,
+    originalPrice: 4149,
+    category: "Beauty",
+    subcategory: "Makeup",
+    brand: "ColorPop",
+    images: ["https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=500"],
+    colors: ["Red", "Pink", "Nude", "Berry"],
+    stock: 60,
+    rating: 4.3,
+    numReviews: 22
+  },
+  {
+    name: "Anti-Aging Serum",
+    description: "Powerful anti-aging serum with vitamin C and retinol",
+    price: 3999,
+    originalPrice: 6649,
+    category: "Beauty",
+    subcategory: "Skincare",
+    brand: "YouthGlow",
+    images: ["https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=500"],
+    stock: 40,
+    rating: 4.8,
+    numReviews: 67
+  },
+  {
+    name: "Makeup Brush Set",
+    description: "Professional makeup brush set with 12 brushes",
+    price: 1999,
+    originalPrice: 3329,
+    category: "Beauty",
+    subcategory: "Makeup",
+    brand: "ProBeauty",
+    images: ["https://images.unsplash.com/photo-1583241800698-9c2e0c3b9c3b?w=500"],
+    stock: 70,
+    rating: 4.6,
+    numReviews: 45
+  },
+  {
+    name: "Hair Straightener",
+    description: "Professional ceramic hair straightener with temperature control",
+    price: 2999,
+    originalPrice: 4999,
+    category: "Beauty",
+    subcategory: "Hair Care",
+    brand: "StylePro",
+    images: ["https://images.unsplash.com/photo-1522338242992-e1a54906a8da?w=500"],
+    colors: ["Black", "Pink"],
+    stock: 35,
+    rating: 4.5,
+    numReviews: 56
+  },
+  {
+    name: "Perfume Set",
+    description: "Luxury perfume collection with 3 different fragrances",
+    price: 4799,
+    originalPrice: 7999,
+    category: "Beauty",
+    subcategory: "Fragrance",
+    brand: "LuxeScent",
+    images: ["https://images.unsplash.com/photo-1541643600914-78b084683601?w=500"],
+    stock: 25,
+    rating: 4.7,
+    numReviews: 38
+  },
+  
+  // Grocery
+  {
+    name: "Organic Almonds 1kg",
+    description: "Premium quality organic almonds, rich in nutrients",
+    price: 1299,
+    originalPrice: 2079,
+    category: "Grocery",
+    subcategory: "Nuts & Seeds",
+    brand: "OrganicFresh",
+    images: ["https://images.unsplash.com/photo-1508747703725-719777637510?w=500"],
+    stock: 120,
+    rating: 4.6,
+    numReviews: 15
+  },
+  {
+    name: "Extra Virgin Olive Oil 500ml",
+    description: "Cold-pressed extra virgin olive oil from Mediterranean olives",
+    price: 999,
+    originalPrice: 1579,
+    category: "Grocery",
+    subcategory: "Cooking Oils",
+    brand: "MediterraneanGold",
+    images: ["https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500"],
+    stock: 90,
+    rating: 4.7,
+    numReviews: 28
+  },
+  {
+    name: "Organic Honey 500g",
+    description: "Pure organic honey from wildflower meadows",
+    price: 799,
+    originalPrice: 1329,
+    category: "Grocery",
+    subcategory: "Sweeteners",
+    brand: "NaturalSweet",
+    images: ["https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=500"],
+    stock: 85,
+    rating: 4.5,
+    numReviews: 33
+  },
+  {
+    name: "Quinoa 1kg",
+    description: "Organic quinoa - superfood packed with protein",
+    price: 649,
+    originalPrice: 1079,
+    category: "Grocery",
+    subcategory: "Grains",
+    brand: "HealthyGrains",
+    images: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500"],
+    stock: 100,
+    rating: 4.4,
+    numReviews: 21
+  },
+  {
+    name: "Green Tea 100 Bags",
+    description: "Premium green tea bags with antioxidants",
+    price: 549,
+    originalPrice: 899,
+    category: "Grocery",
+    subcategory: "Beverages",
+    brand: "TeaGarden",
+    images: ["https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500"],
+    stock: 150,
+    rating: 4.3,
+    numReviews: 67
+  },
+  {
+    name: "Basmati Rice 5kg",
+    description: "Premium aged basmati rice with long grains",
+    price: 1149,
+    originalPrice: 1899,
+    category: "Grocery",
+    subcategory: "Grains",
+    brand: "RiceKing",
+    images: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500"],
+    stock: 80,
+    rating: 4.6,
+    numReviews: 45
+  },
+  
+  // Home & Kitchen
+  {
+    name: "Non-Stick Cookware Set",
+    description: "5-piece non-stick cookware set for modern kitchens",
+    price: 6499,
+    originalPrice: 10829,
+    category: "Home & Kitchen",
+    subcategory: "Cookware",
+    brand: "ChefMaster",
+    images: ["https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500"],
+    colors: ["Black", "Red"],
+    stock: 35,
+    rating: 4.7,
+    numReviews: 78
+  },
+  {
+    name: "Coffee Maker",
+    description: "Programmable coffee maker with thermal carafe",
+    price: 4499,
+    originalPrice: 7499,
+    category: "Home & Kitchen",
+    subcategory: "Appliances",
+    brand: "BrewMaster",
+    images: ["https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500"],
+    colors: ["Black", "Silver"],
+    stock: 50,
+    rating: 4.5,
+    numReviews: 92
+  },
+  {
+    name: "Dinner Set 24 Pieces",
+    description: "Elegant ceramic dinner set for 6 people",
+    price: 3599,
+    originalPrice: 5999,
+    category: "Home & Kitchen",
+    subcategory: "Dinnerware",
+    brand: "HomeElegance",
+    images: ["https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=500"],
+    colors: ["White", "Blue"],
+    stock: 30,
+    rating: 4.4,
+    numReviews: 56
+  },
+  {
+    name: "Bed Sheet Set",
+    description: "100% cotton bed sheet set with pillow covers",
+    price: 2099,
+    originalPrice: 3499,
+    category: "Home & Kitchen",
+    subcategory: "Bedding",
+    brand: "ComfortHome",
+    images: ["https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=500"],
+    sizes: ["Single", "Double", "King"],
+    colors: ["White", "Blue", "Gray"],
+    stock: 60,
+    rating: 4.5,
+    numReviews: 73
+  },
+  
+  // Sports
+  {
+    name: "Yoga Mat",
+    description: "Premium non-slip yoga mat for all fitness levels",
+    price: 1999,
+    originalPrice: 3329,
+    category: "Sports",
+    subcategory: "Fitness",
+    brand: "FlexFit",
+    images: ["https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=500"],
+    colors: ["Purple", "Blue", "Pink", "Black"],
+    stock: 75,
+    rating: 4.6,
+    numReviews: 54
+  },
+  {
+    name: "Running Shoes",
+    description: "Lightweight running shoes with superior cushioning",
+    price: 5999,
+    originalPrice: 9999,
+    category: "Sports",
+    subcategory: "Footwear",
+    brand: "RunFast",
+    images: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"],
+    sizes: ["7", "8", "9", "10", "11"],
+    colors: ["Black", "White", "Blue"],
+    stock: 40,
+    rating: 4.8,
+    numReviews: 127
+  },
+  {
+    name: "Dumbbell Set",
+    description: "Adjustable dumbbell set for home workouts",
+    price: 5399,
+    originalPrice: 8999,
+    category: "Sports",
+    subcategory: "Fitness",
+    brand: "FitStrong",
+    images: ["https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500"],
+    stock: 25,
+    rating: 4.7,
+    numReviews: 89
+  },
+  {
+    name: "Cricket Bat",
+    description: "Professional cricket bat made from English willow",
+    price: 7799,
+    originalPrice: 12999,
+    category: "Sports",
+    subcategory: "Cricket",
+    brand: "SportsPro",
+    images: ["https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=500"],
+    stock: 20,
+    rating: 4.6,
+    numReviews: 34
+  },
+  
+  // Books
+  {
+    name: "JavaScript Programming Guide",
+    description: "Complete guide to modern JavaScript programming",
+    price: 1499,
+    originalPrice: 2499,
+    category: "Books",
+    subcategory: "Programming",
+    brand: "TechBooks",
+    images: ["https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500"],
+    stock: 60,
+    rating: 4.7,
+    numReviews: 89
+  },
+  {
+    name: "Cooking Masterclass",
+    description: "Learn professional cooking techniques at home",
+    price: 1249,
+    originalPrice: 2079,
+    category: "Books",
+    subcategory: "Cooking",
+    brand: "CulinaryPress",
+    images: ["https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=500"],
+    stock: 45,
+    rating: 4.5,
+    numReviews: 67
+  },
+  {
+    name: "Business Strategy Book",
+    description: "Essential guide to modern business strategies",
+    price: 1149,
+    originalPrice: 1899,
+    category: "Books",
+    subcategory: "Business",
+    brand: "BusinessPress",
+    images: ["https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500"],
+    stock: 40,
+    rating: 4.4,
+    numReviews: 52
+  },
+  {
+    name: "Fitness Guide",
+    description: "Complete fitness and nutrition guide for healthy living",
+    price: 999,
+    originalPrice: 1599,
+    category: "Books",
+    subcategory: "Health",
+    brand: "HealthBooks",
+    images: ["https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=500"],
+    stock: 55,
+    rating: 4.3,
+    numReviews: 41
+  }
+];
+
+const seedDatabase = async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('Connected to MongoDB');
+    
+    await Product.deleteMany({});
+    console.log('Cleared existing products');
+    
+    await Product.insertMany(sampleProducts);
+    console.log('Sample products added successfully');
+    
+    process.exit(0);
+  } catch (error) {
+    console.error('Error seeding database:', error);
+    process.exit(1);
+  }
+};
+
+seedDatabase();
